@@ -93,7 +93,7 @@ export async function saveProduct(_prev: ActionState, form: FormData): Promise<A
     images.push(blob.url);
   }
   if (!images.length) return { error: 'Add at least one photo.' };
-  if (images.some((u) => !/^https:\/\//.test(u))) return { error: 'Image links must start with https://' };
+  if (images.some((u) => !/^(https:\/\/|\/products\/)/.test(u))) return { error: 'Image links must start with https://' };
 
   const values = {
     sku: d.sku, brand: d.brand, category: d.category, name: d.name, description: d.description,

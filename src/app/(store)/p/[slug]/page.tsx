@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const productLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name, sku: p.sku, image: p.images, description: p.description,
+    name, sku: p.sku, image: p.images.map((i) => new URL(i, SITE.url).toString()), description: p.description,
     brand: { '@type': 'Brand', name: p.brand },
     offers: {
       '@type': 'Offer', priceCurrency: 'INR', price: p.price, url,

@@ -25,6 +25,18 @@ async function main() {
     console.log(`Products table already has ${count} rows; catalogue not reloaded.`);
   }
 
+  // Real product photos (from the shop's own YouTube Shorts) replace the old stock placeholder.
+  // Only rows still showing a stock photo are touched, so photos uploaded in the admin are kept.
+  const photos: Record<string, string> = JSON.parse(readFileSync(new URL('./product-photos.json', import.meta.url), 'utf8'));
+  let upgraded = 0;
+  for (const [sku, image] of Object.entries(photos)) {
+    const res = await db.update(products).set({ images: [image], updatedAt: new Date() })
+      .where(sql`${products.sku} = ${sku} AND (${products.images}->>0 LIKE 'https://images.unsplash.com/%' OR jsonb_array_length(${products.images}) = 0)`)
+      .returning({ id: products.id });
+    upgraded += res.length;
+  }
+  if (upgraded) console.log(`Real photos added to ${upgraded} products.`);
+
   const email = process.env.OWNER_EMAIL;
   const password = process.env.OWNER_PASSWORD;
   if (email && password) {
