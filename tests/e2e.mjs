@@ -26,10 +26,12 @@ const calls = () => { try { return JSON.parse(readFileSync(CALLS, 'utf8')); } ca
 const signMeta = (body) => 'sha256=' + createHmac('sha256', 'appsecret').update(body).digest('hex');
 
 let orderUrl;
-await step('home shows products and deals', async () => {
+await step('home shows 3D hero and product showcase', async () => {
   await page.goto(BASE);
-  await page.getByRole('heading', { name: 'Popular right now' }).waitFor();
-  await page.getByRole('heading', { name: 'Biggest savings today' }).waitFor();
+  await page.getByRole('heading', { name: 'Gold that carries your story.' }).waitFor();
+  await page.getByRole('region', { name: 'Shraddha kadas and bracelets' }).waitFor();
+  await page.getByRole('button', { name: 'Next product' }).click();
+  await page.getByText(/^2 \/ \d+ · /).waitFor();
   await page.screenshot({ path: `${SHOTS}/1-home.png` });
 });
 await step('search from header', async () => {

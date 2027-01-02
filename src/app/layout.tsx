@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 import { CartProvider } from '@/components/cart-context';
 import { SITE, jsonLd } from '@/lib/site';
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: SITE.shortName, locale: 'en_IN', images: ['/natgeo_branding.png'] },
   twitter: { card: 'summary_large_image' },
 };
+
+// Marcellus (SIL Open Font License, see fonts/OFL-Marcellus.txt) for large display headings.
+const display = localFont({ src: './fonts/marcellus-latin-400-normal.woff', variable: '--font-display', display: 'swap' });
 
 export const viewport: Viewport = { themeColor: '#14161b' };
 
@@ -27,7 +31,7 @@ const storeJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={display.variable}>
       <body className="flex min-h-screen flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(storeJsonLd) }} />
         <CartProvider>{children}</CartProvider>

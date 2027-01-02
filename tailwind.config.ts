@@ -11,6 +11,7 @@ export default {
         line: '#e7e4dc',
       },
       fontFamily: {
+        display: ['var(--font-display)', 'Georgia', 'serif'],
         sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       borderRadius: { xl: '0.875rem', '2xl': '1.25rem' },
