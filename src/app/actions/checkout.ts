@@ -51,7 +51,7 @@ const checkoutSchema = z.object({
   phone: phoneSchema,
   addressLine: z.string().trim().min(8, 'Enter your full address').max(300),
   city: z.string().trim().min(2, 'Enter your city').max(80),
-  state: z.enum(INDIAN_STATES, { errorMap: () => ({ message: 'Choose your state' }) }),
+  state: z.enum(INDIAN_STATES, { error: 'Choose your state' }),
   pincode: pincodeSchema,
   note: z.string().trim().max(500).optional(),
 });
