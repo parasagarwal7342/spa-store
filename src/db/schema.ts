@@ -192,6 +192,12 @@ export const rateLimits = pgTable('rate_limits', {
   resetAt: timestamp('reset_at', { withTimezone: true }).notNull(),
 });
 
+/** One-off catalogue updates (scripts/updates/*.json) already applied, so they never run twice. */
+export const catalogUpdates = pgTable('catalog_updates', {
+  name: varchar('name', { length: 120 }).primaryKey(),
+  appliedAt: timestamp('applied_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;

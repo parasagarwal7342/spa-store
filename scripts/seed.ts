@@ -1,11 +1,11 @@
 // Loads the starting catalogue (only into an empty table) and creates/updates the owner login.
 // Usage: DATABASE_URL=... OWNER_EMAIL=... OWNER_PASSWORD=... npm run db:seed
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { randomBytes, scryptSync } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { products, users } from '../src/db/schema';
+import { catalogUpdates, products, users } from '../src/db/schema';
 import { productSlug } from '../src/lib/slug';
 
 const url = process.env.DATABASE_URL;
@@ -13,13 +13,13 @@ if (!url) throw new Error('Set DATABASE_URL');
 const client = postgres(url, { max: 1, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : 'require' });
 const db = drizzle(client);
 
-type CatalogItem = { sku: string; brand: string; category: string; name: string; description: string; highlights: string[]; images: string[]; price: number; mrp: number | null };
+type CatalogItem = { sku: string; slug?: string; brand: string; category: string; name: string; description: string; highlights: string[]; images: string[]; price: number; mrp: number | null };
 
 async function main() {
   const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(products);
   if (count === 0) {
     const catalog: CatalogItem[] = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
-    await db.insert(products).values(catalog.map((p, i) => ({ ...p, slug: productSlug(p.name, p.sku), featured: i < 8 })));
+    await db.insert(products).values(catalog.map((p, i) => ({ ...p, slug: p.slug ?? productSlug(p.name, p.sku), featured: i < 8 })));
     console.log(`Inserted ${catalog.length} products.`);
   } else {
     console.log(`Products table already has ${count} rows; catalogue not reloaded.`);
@@ -36,6 +36,25 @@ async function main() {
     upgraded += res.length;
   }
   if (upgraded) console.log(`Real photos added to ${upgraded} products.`);
+
+  // One-off updates (e.g. prices and stock from a Flipkart listing export). Each file runs once,
+  // so later edits made in the admin are never overwritten. Product URLs (slugs) are kept.
+  type Update = { sku: string; name?: string; description?: string; highlights?: string[]; price?: number; mrp?: number | null; stock?: number | null };
+  const dir = new URL('./updates/', import.meta.url);
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    const [done] = await db.select().from(catalogUpdates).where(sql`${catalogUpdates.name} = ${file}`);
+    if (done) continue;
+    const updates: Update[] = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    let changed = 0;
+    await db.transaction(async (tx) => {
+      for (const { sku, ...fields } of updates) {
+        const res = await tx.update(products).set({ ...fields, updatedAt: new Date() }).where(sql`${products.sku} = ${sku}`).returning({ id: products.id });
+        changed += res.length;
+      }
+      await tx.insert(catalogUpdates).values({ name: file });
+    });
+    console.log(`Applied ${file}: ${changed} products updated.`);
+  }
 
   const email = process.env.OWNER_EMAIL;
   const password = process.env.OWNER_PASSWORD;
