@@ -13,7 +13,15 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-// Marcellus (SIL Open Font License, see fonts/OFL-Marcellus.txt) for large display headings.
+// Inter Tight and Marcellus (SIL Open Font License, see fonts/OFL-*.txt) for the homepage.
+const grotesk = localFont({
+  src: [
+    { path: './fonts/inter-tight-latin-400-normal.woff2', weight: '400' },
+    { path: './fonts/inter-tight-latin-500-normal.woff2', weight: '500' },
+    { path: './fonts/inter-tight-latin-800-normal.woff2', weight: '800' },
+  ],
+  variable: '--font-grotesk', display: 'swap',
+});
 const display = localFont({ src: './fonts/marcellus-latin-400-normal.woff', variable: '--font-display', display: 'swap' });
 
 export const viewport: Viewport = { themeColor: '#14161b' };
@@ -31,7 +39,7 @@ const storeJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={display.variable}>
+    <html lang="en-IN" className={`${display.variable} ${grotesk.variable}`}>
       <body className="flex min-h-screen flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(storeJsonLd) }} />
         <CartProvider>{children}</CartProvider>

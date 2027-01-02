@@ -26,12 +26,15 @@ const calls = () => { try { return JSON.parse(readFileSync(CALLS, 'utf8')); } ca
 const signMeta = (body) => 'sha256=' + createHmac('sha256', 'appsecret').update(body).digest('hex');
 
 let orderUrl;
-await step('home shows 3D hero and product showcase', async () => {
+await step('home: design switcher and add to cart', async () => {
   await page.goto(BASE);
-  await page.getByRole('heading', { name: 'Gold that carries your story.' }).waitFor();
-  await page.getByRole('region', { name: 'Shraddha kadas and bracelets' }).waitFor();
-  await page.getByRole('button', { name: 'Next product' }).click();
-  await page.getByText(/^2 \/ \d+ · /).waitFor();
+  await page.getByRole('heading', { name: /Gold that carries your story/ }).waitFor();
+  await page.getByRole('radio', { name: 'Mahadev' }).click();
+  await page.getByRole('heading', { name: 'Mahadev kada.' }).waitFor();
+  await page.getByRole('button', { name: /Add to cart · ₹/ }).click();
+  await page.getByRole('button', { name: 'Added to cart' }).first().waitFor();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
   await page.screenshot({ path: `${SHOTS}/1-home.png` });
 });
 await step('search from header', async () => {
